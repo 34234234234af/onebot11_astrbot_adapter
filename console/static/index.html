@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Desiderium · 眷恋曦</title>
+<link rel="preload" as="image" href="/static/bg-light.webp">
+<link rel="preload" as="image" href="/static/bg-dark.webp">
+<style>
+  :root {
+    --card-bg: rgba(255, 255, 255, 0.52);
+    --card-border: rgba(255, 255, 255, 0.8);
+    --text: #23302e;
+    --text-dim: #5c6b68;
+    --accent: #2f8f78;
+    --accent-soft: rgba(47, 143, 120, 0.14);
+    --ok: #2f9e63;
+    --warn: #d59a1f;
+    --bad: #d9534f;
+    --shadow: 0 18px 50px rgba(20, 40, 36, 0.18);
+  }
+  body.theme-dark {
+    --card-bg: rgba(22, 16, 38, 0.62);
+    --card-border: rgba(180, 150, 255, 0.28);
+    --text: #efeaff;
+    --text-dim: #b3a8cf;
+    --accent: #b58cff;
+    --accent-soft: rgba(181, 140, 255, 0.18);
+    --ok: #6ee7a8;
+    --warn: #ffd166;
+    --bad: #ff7b8a;
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    color: var(--text);
+    background: #e6f1ea;
+    overflow-x: hidden;
+    transition: color .35s ease;
+  }
+  body.theme-dark { background: #150f24; }
+  #bg {
+    position: fixed; inset: 0; z-index: -2;
+    background: url("/static/bg-light.webp") center/cover no-repeat;
+    transition: opacity .5s ease;
+  }
+  body.theme-dark #bg { background-image: url("/static/bg-dark.webp"); }
+  #veil {
+    position: fixed; inset: 0; z-index: -1;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.22));
+    backdrop-filter: blur(1px) saturate(1.08);
+  }
+  body.theme-dark #veil {
+    background: linear-gradient(180deg, rgba(10,6,22,0.35), rgba(10,6,22,0.6));
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 64px; }
+  .hidden { display: none !important; }
+
+  /* ---------- login ---------- */
+  #login-view {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .login-card {
+    width: min(420px, 100%); padding: 34px 30px 30px;
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 26px; box-shadow: var(--shadow);
+    backdrop-filter: blur(22px) saturate(1.2);
+    text-align: center;
+  }
+  .login-card h1 {
+    margin: 0 0 6px; font-size: 30px; letter-spacing: 6px;
+    font-family: "Songti SC", "STSong", "SimSun", serif; font-weight: 700;
+  }
+  .login-card p { margin: 0 0 26px; color: var(--text-dim); font-size: 13px; letter-spacing: 2px; }
+  .login-card input {
+    width: 100%; padding: 14px 16px; border-radius: 14px; font-size: 15px;
+    border: 1px solid var(--card-border); background: rgba(255,255,255,0.65);
+    color: var(--text); outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  body.theme-dark .login-card input { background: rgba(255,255,255,0.08); }
+  .login-card input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .btn {
+    border: 0; cursor: pointer; border-radius: 14px; padding: 13px 18px;
+    font-size: 15px; font-weight: 600; letter-spacing: 1px;
+    background: var(--accent); color: #fff; transition: transform .15s, opacity .2s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); opacity: .9; }
+  .btn.ghost {
+    background: transparent; color: var(--text); border: 1px solid var(--card-border);
+  }
+  .btn.small { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+  #login-btn { width: 100%; margin-top: 16px; }
+  #login-msg { margin-top: 14px; min-height: 18px; font-size: 13px; color: var(--bad); }
+
+  /* ---------- dashboard ---------- */
+  .topbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 26px;
+  }
+  .brand h2 {
+    margin: 0; font-size: 26px; letter-spacing: 5px; font-weight: 700;
+    font-family: "Songti SC", "STSong", "SimSun", serif;
+  }
+  .brand span { font-size: 12px; color: var(--text-dim); letter-spacing: 2px; }
+  .spacer { flex: 1; }
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 22px; padding: 20px 20px 18px; box-shadow: var(--shadow);
+    backdrop-filter: blur(18px) saturate(1.15);
+  }
+  .card h3 {
+    margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: 3px;
+    color: var(--text-dim); text-transform: uppercase;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; font-size: 14px; }
+  .row .k { color: var(--text-dim); }
+  .row .v { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .dot.warn { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+  .dot.bad { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+  .big { font-size: 30px; font-weight: 700; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  .tag {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px;
+    background: var(--accent-soft); color: var(--accent); margin: 3px 6px 3px 0;
+  }
+  #log-card { grid-column: 1 / -1; }
+  #logs {
+    margin: 0; padding: 14px 16px; height: 250px; overflow: auto; border-radius: 14px;
+    background: rgba(12, 18, 16, 0.82); color: #d8f5e8;
+    font-family: "Cascadia Mono", Consolas, "JetBrains Mono", monospace;
+    font-size: 12px; line-height: 1.65; white-space: pre-wrap; word-break: break-all;
+  }
+  #offline-banner {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    margin-bottom: 18px; padding: 13px 18px; border-radius: 14px;
+    background: rgba(217, 83, 79, 0.94); color: #fff; font-size: 14px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(217, 83, 79, 0.35);
+    backdrop-filter: blur(10px);
+  }
+  #msg-card { grid-column: span 2; }
+  #sec-card { grid-column: span 2; }
+  #settings-card { grid-column: 1 / -1; }
+  .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 13px 16px; }
+  .settings-grid label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-dim); }
+  .settings-grid label.check { flex-direction: row; align-items: center; gap: 8px; }
+  .settings-grid input[type=text], .settings-grid input[type=password],
+  .settings-grid input[type=number], .settings-grid select {
+    padding: 9px 11px; border-radius: 10px; font-size: 13px; outline: none;
+    border: 1px solid var(--card-border); background: rgba(255,255,255,0.62);
+    color: var(--text);
+  }
+  body.theme-dark .settings-grid input[type=text], body.theme-dark .settings-grid input[type=password],
+  body.theme-dark .settings-grid input[type=number], body.theme-dark .settings-grid select {
+    background: rgba(255,255,255,0.08);
+  }
+  .msg-list { max-height: 380px; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+  .msg {
+    display: grid; grid-template-columns: 58px 1fr; gap: 10px;
+    padding: 9px 11px; border-radius: 13px; font-size: 13px;
+    background: rgba(255, 255, 255, 0.42); border: 1px solid rgba(255,255,255,0.4);
+  }
+  body.theme-dark .msg { background: rgba(255, 255, 255, 0.06); border-color: rgba(180,150,255,0.16); }
+  .msg.outgoing { border-left: 3px solid var(--accent); }
+  .msg .meta { color: var(--text-dim); font-size: 11px; line-height: 1.5; }
+  .msg .who { font-weight: 600; font-size: 12.5px; margin-bottom: 2px; }
+  .msg .text { word-break: break-word; line-height: 1.5; }
+  .badge {
+    display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px;
+    font-size: 10px; background: var(--accent-soft); color: var(--accent);
+  }
+  .sec-item {
+    display: grid; grid-template-columns: 22px 1fr; column-gap: 8px;
+    font-size: 12.5px; padding: 6px 0; border-bottom: 1px dashed rgba(128,128,128,0.18);
+  }
+  .sec-item:last-child { border-bottom: 0; }
+  .sec-item .detail { grid-column: 2; color: var(--text-dim); font-size: 11.5px; margin-top: 1px; }
+  .sec-item .icon { font-size: 13px; line-height: 1.4; }
+  @media (max-width: 900px) { #msg-card, #sec-card { grid-column: span 1; } }
+  body.theme-dark #logs { background: rgba(8, 5, 16, 0.85); color: #e6ddff; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .muted { color: var(--text-dim); font-size: 12px; }
+  #qr-box { margin-top: 14px; text-align: center; }
+  #qr-box img { width: 190px; height: 190px; border-radius: 14px; background: #fff; padding: 8px; }
+  #overlay {
+    position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 12, 10, 0.45); backdrop-filter: blur(4px);
+  }
+  .modal {
+    width: min(380px, 92vw); background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 22px; padding: 26px; box-shadow: var(--shadow); text-align: center;
+    backdrop-filter: blur(22px);
+  }
+  .modal h4 { margin: 0 0 12px; letter-spacing: 3px; font-size: 16px; }
+  @media (max-width: 620px) {
+    .wrap { padding: 18px 14px 48px; }
+    .brand h2 { font-size: 21px; letter-spacing: 3px; }
+    .card { padding: 16px; border-radius: 18px; }
+    #logs { height: 200px; }
+  }
+</style>
+</head>
+<body class="theme-light">
+<div id="bg"></div><div id="veil"></div>
+
+<section id="login-view" class="hidden">
+  <form class="login-card" id="login-form" autocomplete="off">
+    <h1>Desiderium</h1>
+    <p>AURORAE · ONEBOT V11 CONSOLE</p>
+    <input id="password" type="password" placeholder="请输入访问密码" autocomplete="current-password" required>
+    <button class="btn" id="login-btn" type="submit">进入控制台</button>
+    <div id="login-msg"></div>
+  </form>
+</section>
+
+<main id="dash-view" class="wrap hidden">
+  <header class="topbar">
+    <div class="brand">
+      <h2 id="brand-title">Desiderium</h2>
+      <span id="brand-sub">Aurorae · OneBot V11</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost small" id="theme-btn" type="button">切换主题</button>
+    <button class="btn ghost small" id="logout-btn" type="button">退出</button>
+  </header>
+
+  <div id="offline-banner" class="hidden">
+    <span>⚠️ QQ 已掉线，请重新扫码登录</span>
+    <button class="btn small" id="banner-qr" type="button" style="background:#fff;color:#c0392b">扫码登录</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h3>链路状态</h3>
+      <div class="row"><span class="k">AstrBot 上游</span><span class="v"><span id="up-dot" class="dot bad"></span><span id="up-text">未知</span></span></div>
+      <div class="row"><span class="k">NapCat 下游</span><span class="v"><span id="down-dot" class="dot bad"></span><span id="down-text">未知</span></span></div>
+      <div class="row"><span class="k">健康判定</span><span class="v" id="health-text">-</span></div>
+      <div class="row"><span class="k">运行时长</span><span class="v" id="uptime-text">-</span></div>
+    </section>
+
+    <section class="card">
+      <h3>流量</h3>
+      <div class="row"><span class="k">消息事件</span><span class="v" id="events-total">0</span></div>
+      <div class="row"><span class="k">已发出（message_sent）</span><span class="v" id="sent-total">0</span></div>
+      <div class="row"><span class="k">API 调用 / 回包</span><span class="v"><span id="actions-in">0</span> / <span id="resp-in">0</span></span></div>
+      <div class="row"><span class="k">去重 / 丢弃</span><span class="v"><span id="dedup">0</span> / <span id="dropped">0</span></span></div>
+      <div id="event-tags"></div>
+    </section>
+
+    <section class="card">
+      <h3>资源</h3>
+      <div class="row"><span class="k">网关内存</span><span class="v" id="gw-mem">-</span></div>
+      <div class="row"><span class="k">网关重启次数</span><span class="v" id="gw-restarts">-</span></div>
+      <div class="row"><span class="k">NapCat 容器</span><span class="v" id="container-status">-</span></div>
+      <div class="row"><span class="k">容器内存</span><span class="v" id="container-mem">-</span></div>
+      <div class="row"><span class="k">系统可用内存</span><span class="v" id="sys-avail">-</span></div>
+    </section>
+
+    <section class="card">
+      <h3>最近 API 调用</h3>
+      <div id="recent-actions" class="muted">暂无</div>
+      <div class="actions" style="margin-top:16px">
+        <button class="btn small" id="restart-btn" type="button">重启网关</button>
+        <button class="btn ghost small" id="qr-btn" type="button">登录二维码</button>
+        <button class="btn ghost small" id="refresh-btn" type="button">立即刷新</button>
+      </div>
+    </section>
+
+    <section class="card" id="msg-card">
+      <h3>消息流（收 / 发）</h3>
+      <div class="msg-list" id="messages"><div class="muted">暂无消息</div></div>
+    </section>
+
+    <section class="card" id="sec-card">
+      <h3>反检测状态</h3>
+      <div class="row"><span class="k">通过项</span><span class="v" id="sec-score">—</span></div>
+      <div id="security"><div class="muted">检测中…</div></div>
+    </section>
+
+    <section class="card" id="settings-card">
+      <h3>参数设置（适配器）</h3>
+      <div class="settings-grid">
+        <label>AstrBot 上游地址<input id="cfg-upstream-url" type="text" placeholder="ws://host:6199/ws"></label>
+        <label>上游 Token<input id="cfg-upstream-token" type="password" placeholder="留空表示不修改"></label>
+        <label>机器人 QQ（X-Self-ID）<input id="cfg-self-id" type="text"></label>
+        <label>重连最小间隔（秒）<input id="cfg-reconnect-min" type="number" step="0.1" min="0.1"></label>
+        <label>重连最大间隔（秒）<input id="cfg-reconnect-max" type="number" step="1" min="1"></label>
+        <label>下游端口<input id="cfg-downstream-port" type="number" min="1" max="65535"></label>
+        <label>下游 Token<input id="cfg-downstream-token" type="password" placeholder="留空表示不修改"></label>
+        <label>心跳超时（秒）<input id="cfg-heartbeat" type="number" step="1" min="10"></label>
+        <label>缓冲条数<input id="cfg-buffer-max" type="number" min="1"></label>
+        <label>去重窗口（秒）<input id="cfg-dedupe" type="number" step="0.5" min="0"></label>
+        <label>守护间隔（秒）<input id="cfg-sup-interval" type="number" step="1" min="5"></label>
+        <label>内存告警阈值（MB）<input id="cfg-rss" type="number" min="100"></label>
+        <label>日志级别
+          <select id="cfg-log-level">
+            <option>DEBUG</option><option>INFO</option><option>WARNING</option><option>ERROR</option>
+          </select>
+        </label>
+        <label class="check"><input id="cfg-restart-mem" type="checkbox"> 内存超限自动重启</label>
+        <label class="check"><input id="cfg-restart-offline" type="checkbox"> 离线自动重启</label>
+        <label class="check"><input id="cfg-auto-recover" type="checkbox"> 掉线自动恢复（重启试快速登录）</label>
+        <label>掉线恢复等待（秒）<input id="cfg-auto-recover-after" type="number" min="30" step="10"></label>
+        <label>每日最多自动恢复（次）<input id="cfg-auto-recover-max" type="number" min="0"></label>
+        <label>定期续期（天，0=关闭）<input id="cfg-periodic-days" type="number" min="0" step="1"></label>
+        <label>续期时段（0-23 点）<input id="cfg-periodic-hour" type="number" min="0" max="23"></label>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn small" id="save-config" type="button">保存</button>
+        <button class="btn ghost small" id="save-restart" type="button">保存并重启网关</button>
+        <span id="settings-msg" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card" id="log-card">
+      <h3>实时日志（最近 120 行）</h3>
+      <pre id="logs">加载中…</pre>
+    </section>
+  </div>
+</main>
+
+<div id="overlay" class="hidden">
+  <div class="modal">
+    <h4 id="modal-title">登录二维码</h4>
+    <div id="modal-body"></div>
+    <div class="actions" style="justify-content:center;margin-top:18px">
+      <button class="btn ghost small" id="modal-close" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { authed: false, timer: null, logTimer: null, msgTimer: null, secTimer: null };
+
+  const api = async (method, path, body) => {
+    const res = await fetch(path, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin',
+    });
+    let data = {};
+    try { data = await res.json(); } catch (_) {}
+    return { status: res.status, data };
+  };
+
+  const setDot = (el, ok, text) => {
+    el.className = 'dot ' + (ok === null ? 'warn' : ok ? 'ok' : 'bad');
+    if (text !== undefined) el.textContent = text;
+  };
+
+  const fmtBytes = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return '—';
+    if (n > 1024 * 1024 * 1024) return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+    if (n > 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + ' MB';
+    return (n / 1024).toFixed(0) + ' KB';
+  };
+
+  const fmtUptime = (sec) => {
+    const n = Number(sec) || 0;
+    const d = Math.floor(n / 86400), h = Math.floor((n % 86400) / 3600), m = Math.floor((n % 3600) / 60);
+    if (d) return `${d} 天 ${h} 小时`;
+    if (h) return `${h} 小时 ${m} 分`;
+    return `${m} 分 ${Math.floor(n % 60)} 秒`;
+  };
+
+  const esc = (value) => String(value ?? '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+
+  const renderMessages = (list) => {
+    const box = $('messages');
+    if (!list || !list.length) { box.innerHTML = '<div class="muted">暂无消息</div>'; return; }
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.innerHTML = list.slice().reverse().map((m) => {
+      const when = new Date((Number(m.ts) || 0) * 1000).toLocaleTimeString('zh-CN', { hour12: false });
+      const scope = m.outgoing ? '发出' : (m.scope === 'group' ? '群消息' : '私聊');
+      const target = m.scope === 'group' ? ('群 ' + (m.group_id ?? '')) : ('QQ ' + (m.user_id ?? ''));
+      return '<div class="msg ' + (m.outgoing ? 'outgoing' : '') + '">'
+        + '<div class="meta">' + when + '<br><span class="badge">' + scope + '</span></div>'
+        + '<div><div class="who">' + esc(m.nick) + ' <span class="meta">' + esc(target) + '</span></div>'
+        + '<div class="text">' + esc(m.text) + '</div></div></div>';
+    }).join('');
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  };
+
+  const renderSecurity = (data) => {
+    const checks = (data && data.checks) || [];
+    $('sec-score').textContent = data ? (data.ok_count + ' / ' + data.total) : '—';
+    $('security').innerHTML = checks.length
+      ? checks.map((c) => '<div class="sec-item"><span class="icon">' + (c.ok ? '✅' : '⚠️') + '</span>'
+          + '<span>' + esc(c.name) + '</span><span class="detail">' + esc(c.detail) + '</span></div>').join('')
+      : '<div class="muted">暂无数据</div>';
+  };
+
+  const loadMessages = async () => {
+    const { status, data } = await api('GET', '/api/messages?limit=60');
+    if (status === 401) return showLogin();
+    if (data.ok) renderMessages(data.messages);
+  };
+
+  const loadSecurity = async () => {
+    const { status, data } = await api('GET', '/api/security');
+    if (status === 401) return showLogin();
+    if (data.ok) renderSecurity(data.data);
+  };
+
+  const numOrUndef = (id) => {
+    const raw = $(id).value.trim();
+    return raw === '' ? undefined : Number(raw);
+  };
+
+  const loadSettings = async () => {
+    const { status, data } = await api('GET', '/api/config');
+    if (status === 401) return showLogin();
+    if (!data.ok) {
+      $('settings-msg').textContent = (data.config && data.config.error) || '读取配置失败';
+      return;
+    }
+    const c = data.config || {};
+    const up = c.upstream || {};
+    const down = c.downstream || {};
+    const buf = c.buffer || {};
+    const ded = c.dedupe || {};
+    const sup = c.supervisor || {};
+    const log = c.log || {};
+    $('cfg-upstream-url').value = up.url || '';
+    $('cfg-upstream-token').value = '';
+    $('cfg-upstream-token').placeholder = up.token === '***' ? '已设置（留空不修改）' : '未设置';
+    $('cfg-self-id').value = up.self_id || '';
+    $('cfg-reconnect-min').value = up.reconnect_min ?? '';
+    $('cfg-reconnect-max').value = up.reconnect_max ?? '';
+    $('cfg-downstream-port').value = down.port ?? '';
+    $('cfg-downstream-token').value = '';
+    $('cfg-downstream-token').placeholder = down.token === '***' ? '已设置（留空不修改）' : '未设置';
+    $('cfg-heartbeat').value = down.heartbeat_timeout ?? '';
+    $('cfg-buffer-max').value = buf.max_events ?? '';
+    $('cfg-dedupe').value = ded.window_sec ?? '';
+    $('cfg-sup-interval').value = sup.interval ?? '';
+    $('cfg-rss').value = sup.rss_limit_mb ?? '';
+    $('cfg-restart-mem').checked = !!sup.restart_on_memory;
+    $('cfg-restart-offline').checked = !!sup.restart_on_offline;
+    $('cfg-auto-recover').checked = sup.auto_recover !== false;
+    $('cfg-auto-recover-after').value = sup.auto_recover_after_sec ?? 300;
+    $('cfg-auto-recover-max').value = sup.auto_recover_max_per_day ?? 2;
+    $('cfg-periodic-days').value = sup.periodic_relogin_days ?? 0;
+    $('cfg-periodic-hour').value = sup.periodic_relogin_hour ?? 4;
+    $('cfg-log-level').value = String(log.level || 'INFO').toUpperCase();
+    $('settings-msg').textContent = '';
+  };
+
+  const collectSettings = () => ({
+    upstream: {
+      url: $('cfg-upstream-url').value.trim() || undefined,
+      token: $('cfg-upstream-token').value || undefined,
+      self_id: $('cfg-self-id').value.trim() || undefined,
+      reconnect_min: numOrUndef('cfg-reconnect-min'),
+      reconnect_max: numOrUndef('cfg-reconnect-max'),
+    },
+    downstream: {
+      port: numOrUndef('cfg-downstream-port'),
+      token: $('cfg-downstream-token').value || undefined,
+      heartbeat_timeout: numOrUndef('cfg-heartbeat'),
+    },
+    buffer: { max_events: numOrUndef('cfg-buffer-max') },
+    dedupe: { window_sec: numOrUndef('cfg-dedupe') },
+    supervisor: {
+      interval: numOrUndef('cfg-sup-interval'),
+      rss_limit_mb: numOrUndef('cfg-rss'),
+      restart_on_memory: $('cfg-restart-mem').checked,
+      restart_on_offline: $('cfg-restart-offline').checked,
+      auto_recover: $('cfg-auto-recover').checked,
+      auto_recover_after_sec: numOrUndef('cfg-auto-recover-after'),
+      auto_recover_max_per_day: numOrUndef('cfg-auto-recover-max'),
+      periodic_relogin_days: numOrUndef('cfg-periodic-days'),
+      periodic_relogin_hour: numOrUndef('cfg-periodic-hour'),
+    },
+    log: { level: $('cfg-log-level').value },
+  });
+
+  const saveSettings = async (restart) => {
+    if (restart && !confirm('保存并重启网关？会短暂断开（约 3–5 秒）。')) return;
+    const msg = $('settings-msg');
+    msg.textContent = restart ? '正在保存并重启（最长 20 秒）…' : '保存中…';
+    const { data } = await api('POST', restart ? '/api/config/apply' : '/api/config', collectSettings());
+    msg.textContent = (data.ok ? '✅ ' : '⚠️ ') + (data.message || '');
+    if (data.ok && restart) setTimeout(loadStatus, 1500);
+    if (data.ok) loadSettings();
+  };
+
+  const render = (data) => {
+    const a = data.adapter || {};
+    const s = a.stats || {};
+    const up = a.upstream || {}, down = a.downstream || {}, health = a.health || {};
+    const loginLost = health.state === 'login_lost'
+      || (health.state === 'probe_failed' && health.backend_online === false)
+      || (health.state === 'backend_offline' && !down.connected && health.backend_online === false);
+    $('offline-banner').classList.toggle('hidden', !loginLost);
+    setDot($('up-dot'), !!up.connected); $('up-text').textContent = up.connected ? '已连接' : '断开';
+    setDot($('down-dot'), !!down.connected); $('down-text').textContent = down.connected ? '已连接' : '断开';
+    $('health-text').textContent = health.state || a.error || '-';
+    $('uptime-text').textContent = fmtUptime(a.uptime_sec);
+
+    const types = s.event_types || {};
+    let msgTotal = 0, sentTotal = 0;
+    const tags = [];
+    Object.entries(types).forEach(([k, v]) => {
+      if (k.startsWith('message_sent')) sentTotal += v;
+      else if (k.startsWith('message:')) msgTotal += v;
+      else return;
+      tags.push(`<span class="tag">${esc(k)} ${esc(v)}</span>`);
+    });
+    $('events-total').textContent = msgTotal;
+    $('sent-total').textContent = sentTotal;
+    $('actions-in').textContent = s.actions_in ?? 0;
+    $('resp-in').textContent = s.responses_in ?? 0;
+    $('dedup').textContent = s.events_deduped ?? 0;
+    $('dropped').textContent = s.dropped ?? 0;
+    $('event-tags').innerHTML = tags.join('') || '<span class="muted">暂无消息流量</span>';
+
+    const svc = data.service || {};
+    $('gw-mem').textContent = fmtBytes(svc.MemoryCurrent);
+    $('gw-restarts').textContent = svc.NRestarts ?? '—';
+    const c = data.container || {};
+    $('container-status').textContent = c.status || '未运行';
+    $('container-mem').textContent = (c.stats || '').split('|')[0] || '—';
+    const mi = data.meminfo || {};
+    $('sys-avail').textContent = mi.MemAvailable || '—';
+
+    const recent = a.recent_actions || [];
+    $('recent-actions').innerHTML = recent.length
+      ? recent.slice().reverse().map((x) => `<span class="tag">${esc(x.action)} · ${Math.round(Number(x.age_sec) || 0)}s 前</span>`).join('')
+      : '<span class="muted">暂无调用</span>';
+  };
+
+  const loadStatus = async () => {
+    const { status, data } = await api('GET', '/api/status');
+    if (status === 401) return showLogin();
+    if (data.ok) render(data.data);
+  };
+
+  const loadLogs = async () => {
+    const { status, data } = await api('GET', '/api/logs?lines=120');
+    if (status === 401) return showLogin();
+    if (data.ok) {
+      const box = $('logs');
+      const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+      box.textContent = (data.lines || []).join('\n') || '暂无日志';
+      if (atBottom) box.scrollTop = box.scrollHeight;
+    }
+  };
+
+  const startTimers = () => {
+    clearInterval(state.timer); clearInterval(state.logTimer);
+    clearInterval(state.msgTimer); clearInterval(state.secTimer);
+    state.timer = setInterval(loadStatus, 5000);
+    state.logTimer = setInterval(loadLogs, 10000);
+    state.msgTimer = setInterval(loadMessages, 5000);
+    state.secTimer = setInterval(loadSecurity, 30000);
+  };
+
+  const showLogin = () => {
+    state.authed = false;
+    clearInterval(state.timer); clearInterval(state.logTimer);
+    clearInterval(state.msgTimer); clearInterval(state.secTimer);
+    $('dash-view').classList.add('hidden');
+    $('login-view').classList.remove('hidden');
+  };
+
+  const showDash = () => {
+    state.authed = true;
+    $('login-view').classList.add('hidden');
+    $('dash-view').classList.remove('hidden');
+    loadStatus(); loadLogs(); loadMessages(); loadSecurity(); loadSettings(); startTimers();
+  };
+
+  $('save-config').addEventListener('click', () => saveSettings(false));
+  $('save-restart').addEventListener('click', () => saveSettings(true));
+
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('login-msg').textContent = '';
+    const password = $('password').value;
+    const { status, data } = await api('POST', '/api/login', { password });
+    if (status === 200 && data.ok) { $('password').value = ''; showDash(); }
+    else if (status === 429) $('login-msg').textContent = data.message || '尝试过多';
+    else $('login-msg').textContent = data.message || '密码错误';
+  });
+
+  $('logout-btn').addEventListener('click', async () => {
+    await api('POST', '/api/logout'); showLogin();
+  });
+
+  $('theme-btn').addEventListener('click', () => {
+    document.body.classList.toggle('theme-light');
+    document.body.classList.toggle('theme-dark');
+    localStorage.setItem('luoshui-theme', document.body.classList.contains('theme-dark') ? 'dark' : 'light');
+  });
+
+  $('refresh-btn').addEventListener('click', () => { loadStatus(); loadLogs(); });
+
+  $('restart-btn').addEventListener('click', async () => {
+    if (!confirm('确定重启适配器网关吗？（不影响 QQ 登录）')) return;
+    const { data } = await api('POST', '/api/restart');
+    alert(data.ok ? '网关已重启' : ('重启失败：' + (data.message || '')));
+    setTimeout(loadStatus, 2500);
+  });
+
+  const openQrModal = async () => {
+    $('modal-title').textContent = 'QQ 登录状态';
+    $('modal-body').innerHTML = '<div class="muted">正在获取…</div>';
+    $('overlay').classList.remove('hidden');
+    const { data } = await api('POST', '/api/qrcode');
+    if (data.online) {
+      $('modal-body').innerHTML = `<div class="big">${esc(data.nick || '已登录')}</div><div class="muted">UIN ${esc(data.uin || '')}</div>`;
+    } else if (data.ok && data.image) {
+      // Only allow base64 payloads; assign through the DOM instead of innerHTML.
+      if (!/^[A-Za-z0-9+/=\s]+$/.test(String(data.image))) {
+        $('modal-body').innerHTML = '<div class="muted">二维码数据格式异常</div>';
+        return;
+      }
+      $('modal-body').innerHTML = '';
+      const img = document.createElement('img');
+      img.alt = 'QR';
+      img.src = 'data:image/png;base64,' + String(data.image).replace(/\s+/g, '');
+      const hint = document.createElement('div');
+      hint.className = 'muted';
+      hint.textContent = '请用手机 QQ 扫码';
+      $('modal-body').append(img, hint);
+    } else {
+      $('modal-body').innerHTML = `<div class="muted">${data.message || '当前无需扫码（QQ 已在线）'}</div>`;
+    }
+  };
+  $('qr-btn').addEventListener('click', openQrModal);
+  $('banner-qr').addEventListener('click', openQrModal);
+
+  $('modal-close').addEventListener('click', () => $('overlay').classList.add('hidden'));
+  $('overlay').addEventListener('click', (e) => { if (e.target === $('overlay')) $('overlay').classList.add('hidden'); });
+
+  const saved = localStorage.getItem('luoshui-theme');
+  if (saved === 'dark') { document.body.classList.remove('theme-light'); document.body.classList.add('theme-dark'); }
+
+  (async () => {
+    const { data } = await api('GET', '/api/session');
+    if (data.title) { $('brand-title').textContent = data.title; document.title = data.title; }
+    if (data.authed) showDash(); else showLogin();
+  })();
+})();
+</script>
+</body>
+</html>

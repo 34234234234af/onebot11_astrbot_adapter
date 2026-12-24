@@ -1,0 +1,1 @@
+{"name":"onebot11-adapter-ops","private":true,"version":"0.0.1","dependencies":{"puppeteer-core":"^26.1.0","ssh2":"^1.17.0","ws":"^8.23.2"}}

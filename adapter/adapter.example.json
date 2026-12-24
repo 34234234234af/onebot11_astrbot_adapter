@@ -1,0 +1,47 @@
+{
+  "upstream": {
+    "url": "ws://<ASTRBOT_HOST>:6199/ws",
+    "token": "123456789",
+    "self_id": "10001",
+    "reconnect_min": 1.0,
+    "reconnect_max": 60.0,
+    "ping_interval": 20.0,
+    "ping_timeout": 20.0,
+    "open_timeout": 10.0
+  },
+  "downstream": {
+    "host": "127.0.0.1",
+    "port": 6700,
+    "path": "/ws",
+    "token": "local-adapter-token",
+    "heartbeat_timeout": 150.0
+  },
+  "buffer": {
+    "max_events": 256,
+    "max_age_sec": 60.0
+  },
+  "dedupe": {
+    "window_sec": 8.0,
+    "max_entries": 4096
+  },
+  "supervisor": {
+    "enabled": true,
+    "interval": 30.0,
+    "container": "napcat",
+    "rss_limit_mb": 900,
+    "rss_strikes": 3,
+    "offline_restart_sec": 300.0,
+    "restart_cooldown_sec": 900.0,
+    "max_restarts_per_hour": 3,
+    "probe_timeout": 8.0,
+    "restart_enabled": true,
+    "restart_on_memory": false,
+    "restart_on_offline": false
+  },
+  "log": {
+    "level": "INFO",
+    "file": "",
+    "console": true
+  },
+  "status_file": "/run/onebot-adapter/status.json"
+}

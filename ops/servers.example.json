@@ -1,0 +1,14 @@
+{
+  "s1": {
+    "host": "<ADAPTER_HOST>",
+    "port": 22,
+    "username": "root",
+    "password": "<SSH_PASSWORD>"
+  },
+  "s2": {
+    "host": "<ASTRBOT_HOST>",
+    "port": 22,
+    "username": "root",
+    "password": "<SSH_PASSWORD>"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "desiderium-ops",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remote ops helpers for the Desiderium OneBot adapter",
+  "dependencies": {
+    "puppeteer-core": "^26.1.0",
+    "ssh2": "^1.17.0",
+    "ws": "^8.23.2"
+  }
+}

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Node
+node_modules/
+
+# Local runtime state, secrets, build output, internal research
+.runtime/
+dist/
+_research/
+_review_packet/
+*.log
+
+# Local deployment configs and credentials (never commit)
+ops/servers.json
+ops/adapter.server.json
+console/local.json
+console/static/bg-*.png
+
+# ops/ is a working scratch directory; only curated helper scripts are tracked
+/ops/*
+!/ops/rsh.js
+!/ops/upload.js
+!/ops/download.js
+!/ops/install_linux.sh
+!/ops/deploy1.sh
+!/ops/servers.example.json
+!/ops/shot.js
+!/ops/inject_test_event.js
+!/ops/package.json
+
+# OS junk
+.DS_Store
+Thumbs.db
